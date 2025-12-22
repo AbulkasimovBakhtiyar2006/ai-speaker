@@ -16,7 +16,7 @@ An interactive AI-led lesson application featuring a speaking Robot AI avatar th
 - **Framework**: Next.js 15 (App Router)
 - **UI**: React 19, Tailwind CSS
 - **Icons**: Lucide React
-- **AI**: Google Gemini 2.0 Flash API
+- **AI**: Google Gemini 3.0 Flash API
 - **Voice**: Web Speech API (webkitSpeechRecognition)
 - **Language**: TypeScript
 

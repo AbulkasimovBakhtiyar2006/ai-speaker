@@ -36,7 +36,7 @@ export function useGeminiAI({ apiKey }: UseGeminiAIOptions = {}): UseGeminiAIRet
       const fullPrompt = `${systemPrompt}\n\nПайдаланушы сұрағы: ${prompt}`;
 
       // Try Gemini API directly via REST (more control over model selection)
-      const models = ["gemini-2.5-flash"];
+      const models = ["gemini-3-flash"];
       
       for (const model of models) {
         try {
