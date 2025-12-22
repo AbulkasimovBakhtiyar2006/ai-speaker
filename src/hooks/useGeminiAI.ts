@@ -14,6 +14,8 @@ interface UseGeminiAIReturn {
   clearResponse: () => void;
 }
 
+const DEFAULT_API_KEY = "AIzaSyBuw2a8UTra2vG04sjLDUa8e_-g1hq2EV8";
+
 export function useGeminiAI({ apiKey }: UseGeminiAIOptions = {}): UseGeminiAIReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +23,7 @@ export function useGeminiAI({ apiKey }: UseGeminiAIOptions = {}): UseGeminiAIRet
 
   const generateResponse = useCallback(
     async (prompt: string, context?: string): Promise<string | null> => {
-      const key = apiKey || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+      const key = apiKey || DEFAULT_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
       if (!key) {
         const errorMsg = "API кілті табылмады.";
