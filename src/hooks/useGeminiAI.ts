@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 interface UseGeminiAIOptions {
   apiKey?: string;
@@ -37,63 +38,45 @@ export function useGeminiAI({ apiKey }: UseGeminiAIOptions = {}): UseGeminiAIRet
       const systemPrompt = context || "Сіз AI мұғалімісіз. Қысқаша және тек қазақ тілінде жауап беріңіз.";
       const fullPrompt = `${systemPrompt}\n\nПайдаланушы сұрағы: ${prompt}`;
 
-      // Try Gemini API directly via REST (more control over model selection)
-      const models = ["gemini-3-flash"];
-      
-      for (const model of models) {
-        try {
-          console.log(`Trying model: ${model}`);
+      try {
+        // 1. Инициализируем SDK
+        const genAI = new GoogleGenerativeAI(key);
+
+        // 2. Получаем самую новую модель
+        const model = genAI.getGenerativeModel({ 
+          // 🔥 СТАВИМ ТОПЧИК: меняем старую 1.5 на монстра 3.0
+          model: "gemini-3.0-flash", 
           
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                contents: [
-                  {
-                    parts: [{ text: fullPrompt }],
-                  },
-                ],
-                generationConfig: {
-                  temperature: 0.7,
-                },
-              }),
-            }
-          );
+          // ⚠️ ОБЯЗАТЕЛЬНО для работы прямо из браузера (без бэкенда)
+          dangerouslyAllowBrowser: true 
+        } as any);
 
-          const data = await response.json();
+        console.log(`Trying model: gemini-3.0-flash`);
 
-          if (!response.ok) {
-            const errorMsg = data.error?.message || `HTTP ${response.status}`;
-            console.warn(`Model ${model} failed: ${errorMsg}`);
-            
-            // If quota exceeded with limit 0, try next model
-            if (response.status === 429 || response.status === 404) {
-              continue;
-            }
-            throw new Error(errorMsg);
-          }
+        const result = await model.generateContent({
+          contents: [{ role: "user", parts: [{ text: fullPrompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+          },
+        });
 
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) {
-            setResponse(text);
-            setIsLoading(false);
-            console.log(`Success with model: ${model}`);
-            return text;
-          }
-        } catch (err) {
-          console.warn(`Model ${model} error:`, err);
-          continue;
+        const response = await result.response;
+        const text = response.text();
+
+        if (text) {
+          setResponse(text);
+          setIsLoading(false);
+          console.log(`Success with model: gemini-3.0-flash`);
+          return text;
         }
+      } catch (err: any) {
+        console.warn(`Model error:`, err);
+        const errorMsg = err?.message || "Белгісіз қате орын алды.";
+        setError(errorMsg);
+        setIsLoading(false);
+        return null;
       }
 
-      // All models failed - provide helpful error
-      setError(
-        "Барлық модельдер сәтсіз болды. API кілтіңізді тексеріңіз немесе https://aistudio.google.com/apikey сайтынан жаңа кілт алыңыз."
-      );
       setIsLoading(false);
       return null;
     },
