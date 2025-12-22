@@ -12,6 +12,7 @@ import { useGeminiAI } from "@/hooks/useGeminiAI";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 
 const STORAGE_KEY = "gemini_api_key";
+const DEFAULT_API_KEY = "AIzaSyBuw2a8UTra2vG04sjLDUa8e_-g1hq2EV8";
 
 export default function Home() {
   const [apiKey, setApiKey] = useState<string | null>(null);
@@ -19,11 +20,13 @@ export default function Home() {
   const [scores, setScores] = useState<[number, number]>([0, 0]);
   const [aiMessage, setAiMessage] = useState("Сәлем! Мен AI мұғаліммін. Сұрақтарыңызды қазақша сұраңыз!");
 
-  // Load API key from localStorage
+  // Load API key from localStorage or use default
   useEffect(() => {
     const savedKey = localStorage.getItem(STORAGE_KEY);
     if (savedKey) {
       setApiKey(savedKey);
+    } else {
+      setApiKey(DEFAULT_API_KEY);
     }
     setIsKeyLoaded(true);
   }, []);
@@ -105,7 +108,7 @@ export default function Home() {
     );
   }
 
-  // Show API key input if no key is stored
+  // Show API key input if no key is available (shouldn't happen with default key)
   if (!apiKey) {
     return (
       <main className="min-h-screen bg-dark-400 flex items-center justify-center p-4">
