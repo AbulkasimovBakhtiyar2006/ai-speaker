@@ -57,7 +57,6 @@ export function useGeminiAI({ apiKey }: UseGeminiAIOptions = {}): UseGeminiAIRet
                 ],
                 generationConfig: {
                   temperature: 0.7,
-                  maxOutputTokens: 500,
                 },
               }),
             }

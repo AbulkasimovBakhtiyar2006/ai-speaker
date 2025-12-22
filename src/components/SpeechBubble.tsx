@@ -7,7 +7,7 @@ interface SpeechBubbleProps {
 
 export default function SpeechBubble({ message, isLoading = false }: SpeechBubbleProps) {
   return (
-    <div className="speech-bubble max-w-2xl w-full max-h-96 overflow-y-auto">
+    <div className="speech-bubble max-w-4xl w-full max-h-[600px] overflow-y-auto">
       {isLoading ? (
         <div className="flex items-center space-x-2">
           <span className="text-blue-100">Ойланып жатырмын</span>

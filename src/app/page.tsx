@@ -1,48 +1,23 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
-import { AlertCircle, RefreshCw, Volume2, VolumeX } from "lucide-react";
+import { useState, useCallback } from "react";
+import { AlertCircle, Volume2, VolumeX } from "lucide-react";
 import RobotAvatar from "@/components/RobotAvatar";
 import TeamScoreBoard from "@/components/TeamScoreBoard";
 import SpeechBubble from "@/components/SpeechBubble";
 import VoiceButton from "@/components/VoiceButton";
-import ApiKeyInput from "@/components/ApiKeyInput";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { useGeminiAI } from "@/hooks/useGeminiAI";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 
-const STORAGE_KEY = "gemini_api_key";
 const DEFAULT_API_KEY = "AIzaSyBuw2a8UTra2vG04sjLDUa8e_-g1hq2EV8";
 
 export default function Home() {
-  const [apiKey, setApiKey] = useState<string | null>(null);
-  const [isKeyLoaded, setIsKeyLoaded] = useState(false);
   const [scores, setScores] = useState<[number, number]>([0, 0]);
   const [aiMessage, setAiMessage] = useState("Сәлем! Мен AI мұғаліммін. Сұрақтарыңызды қазақша сұраңыз!");
 
-  // Load API key from localStorage or use default
-  useEffect(() => {
-    const savedKey = localStorage.getItem(STORAGE_KEY);
-    if (savedKey) {
-      setApiKey(savedKey);
-    } else {
-      setApiKey(DEFAULT_API_KEY);
-    }
-    setIsKeyLoaded(true);
-  }, []);
-
-  const handleApiKeySubmit = (key: string) => {
-    localStorage.setItem(STORAGE_KEY, key);
-    setApiKey(key);
-  };
-
-  const handleClearApiKey = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setApiKey(null);
-  };
-
   const { isLoading: isAILoading, error: aiError, generateResponse } = useGeminiAI({
-    apiKey: apiKey || undefined,
+    apiKey: DEFAULT_API_KEY,
   });
 
   // Text-to-Speech for AI responses
@@ -59,7 +34,7 @@ export default function Home() {
       // Stop any current speech before getting new response
       stopSpeaking();
 
-      const systemPrompt = `Сіз AI мұғалімісіз. Қысқаша және тек қазақ тілінде жауап беріңіз. Достық және көмектескіш болыңыз. Ұпайларды айтпаңыз, тек сұраққа жауап беріңіз. Анықтама: A тобы: ${scores[0]} ұпай, B тобы: ${scores[1]} ұпай.`;
+      const systemPrompt = `Сіз AI мұғалімісіз. Толық және егжей-тегжейлі жауап беріңіз. Тек қазақ тілінде жауап беріңіз. Достық және көмектескіш болыңыз. Ұпайларды айтпаңыз, тек сұраққа жауап беріңіз. Анықтама: A тобы: ${scores[0]} ұпай, B тобы: ${scores[1]} ұпай.`;
 
       const response = await generateResponse(transcript, systemPrompt);
       if (response) {
@@ -99,24 +74,6 @@ export default function Home() {
   // Robot talks when AI is loading OR when speaking
   const isRobotTalking = isAILoading || isSpeaking;
 
-  // Show loading while checking for stored API key
-  if (!isKeyLoaded) {
-    return (
-      <main className="min-h-screen bg-dark-400 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
-      </main>
-    );
-  }
-
-  // Show API key input if no key is available (shouldn't happen with default key)
-  if (!apiKey) {
-    return (
-      <main className="min-h-screen bg-dark-400 flex items-center justify-center p-4">
-        <ApiKeyInput onSubmit={handleApiKeySubmit} />
-      </main>
-    );
-  }
-
   return (
     <main className="min-h-screen bg-dark-400 flex flex-col">
       {/* Header */}
@@ -137,13 +94,6 @@ export default function Home() {
                 <span className="hidden sm:inline">Тоқтату</span>
               </button>
             )}
-            <button
-              onClick={handleClearApiKey}
-              className="text-sm text-slate-400 hover:text-white transition-colors flex items-center space-x-1"
-            >
-              <RefreshCw className="w-4 h-4" />
-              <span className="hidden sm:inline">API кілтін өзгерту</span>
-            </button>
           </div>
         </div>
       </header>
