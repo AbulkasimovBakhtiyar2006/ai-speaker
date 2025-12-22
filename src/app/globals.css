@@ -53,6 +53,25 @@ body {
   background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
   border-radius: 1rem;
   padding: 1rem 1.5rem;
+  min-width: 200px;
+}
+
+.speech-bubble::-webkit-scrollbar {
+  width: 6px;
+}
+
+.speech-bubble::-webkit-scrollbar-track {
+  background: rgba(30, 58, 138, 0.3);
+  border-radius: 3px;
+}
+
+.speech-bubble::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+.speech-bubble::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
 }
 
 .speech-bubble::before {
